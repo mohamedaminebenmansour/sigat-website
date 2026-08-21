@@ -1,78 +1,42 @@
-import { Component, output } from '@angular/core';
+import { Component, output, signal, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AppTranslateService } from '../../core/services/translate.service';
+import { NavigationService, NAV_LINKS } from '../../core/navigation/navigation.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
-    <header class="bg-blue-900 text-white shadow-lg">
-      <div class="container mx-auto px-4">
-        <div class="flex items-center justify-between h-16">
-          <!-- Logo -->
-          <a routerLink="/home" class="text-xl font-bold tracking-tight">
-            <span class="text-white">SIGAT</span>
-          </a>
-
-          <!-- Desktop Navigation (hidden on mobile) -->
-          <nav class="hidden md:flex items-center gap-6">
+    <header [class]="headerClasses()">
+      <div class="container mx-auto px-4 h-full">
+        <div class="flex items-center justify-between h-full">
+          <a routerLink="/home" [class]="logoClasses()"><span>SIGAT</span></a>
+          <nav class="hidden md:flex items-center gap-1">
             @for (link of navLinks; track link.path) {
-              @if (link.path === '/partnerships') {
-                <a
-                  [routerLink]="link.path"
-                  routerLinkActive="ring-2 ring-white"
-                  class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold transition-colors text-sm"
-                >
-                  {{ 'nav_partner_cta' | translate }}
+              @if (link.isCta) {
+                <a [routerLink]="link.path" routerLinkActive="ring-2 ring-current"
+                  class="px-4 py-2 rounded-lg text-white font-bold transition-colors text-sm bg-amber-500 hover:bg-amber-600">
+                  {{ link.label | translate }}
                 </a>
               } @else {
-                <a
-                  [routerLink]="link.path"
-                  routerLinkActive="text-blue-300"
-                  class="hover:text-blue-300 transition-colors text-sm font-medium"
-                >
+                <a [routerLink]="link.path" routerLinkActive="text-blue-300"
+                  class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-white hover:text-blue-200">
                   {{ link.label | translate }}
                 </a>
               }
             }
           </nav>
-
-          <!-- Desktop Language Switcher (hidden on mobile) -->
           <div class="hidden md:flex items-center gap-1">
-            <button
-              (click)="switchLanguage('fr')"
-              class="px-3 py-1.5 rounded text-xs font-medium transition-colors"
-              [class.bg-blue-700]="currentLang === 'fr'"
-              [class.hover:bg-blue-700]="currentLang !== 'fr'"
-            >
-              FR
-            </button>
-            <button
-              (click)="switchLanguage('en')"
-              class="px-3 py-1.5 rounded text-xs font-medium transition-colors"
-              [class.bg-blue-700]="currentLang === 'en'"
-              [class.hover:bg-blue-700]="currentLang !== 'en'"
-            >
-              EN
-            </button>
-            <button
-              (click)="switchLanguage('ar')"
-              class="px-3 py-1.5 rounded text-xs font-medium transition-colors"
-              [class.bg-blue-700]="currentLang === 'ar'"
-              [class.hover:bg-blue-700]="currentLang !== 'ar'"
-            >
-              عر
-            </button>
+            @for (lang of languages; track lang.code) {
+              <button (click)="switchLanguage(lang.code)" [class]="langBtnClasses(lang.code)"
+                [attr.aria-label]="'Switch to ' + lang.label"
+              >{{ lang.label }}</button>
+            }
           </div>
-
-          <!-- Mobile Hamburger Button -->
-          <button
-            class="md:hidden p-2 rounded hover:bg-blue-800 transition-colors"
-            (click)="toggleMobileMenu()"
-            aria-label="Toggle menu"
-          >
+          <button [class]="mobileBtnClasses()"
+            (click)="toggleMobileMenu()" aria-label="Toggle menu">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -84,33 +48,61 @@ import { AppTranslateService } from '../../core/services/translate.service';
 })
 export class HeaderComponent {
   readonly mobileMenuToggled = output<void>();
-
+  readonly isScrolled = signal(false);
+  readonly navLinks = NAV_LINKS;
+  readonly languages = NavigationService.prototype.languages;
   currentLang: string;
 
-  navLinks = [
-    { path: '/home', label: 'nav_home' },
-    { path: '/about', label: 'nav_about' },
-    { path: '/expertise', label: 'nav_expertise' },
-    { path: '/projects', label: 'nav_projects' },
-    { path: '/capabilities', label: 'nav_capabilities' },
-    { path: '/hse', label: 'nav_hse' },
-    { path: '/partnerships', label: 'nav_partnerships' },
-    { path: '/contact', label: 'nav_contact' }
-  ];
-
   constructor(
-    private translateService: TranslateService,
-    private appTranslateService: AppTranslateService
+    private navigationService: NavigationService,
+    private translateService: AppTranslateService
   ) {
-    this.currentLang = this.appTranslateService.getCurrentLang();
+    this.currentLang = this.translateService.getCurrentLang();
+  }
+
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    const scrolled = window.scrollY > 24;
+    this.isScrolled.set(scrolled);
   }
 
   switchLanguage(lang: 'fr' | 'en' | 'ar'): void {
-    this.appTranslateService.switchLanguage(lang);
+    this.translateService.switchLanguage(lang);
     this.currentLang = lang;
   }
 
   toggleMobileMenu(): void {
     this.mobileMenuToggled.emit();
+  }
+
+  headerClasses(): string {
+    return this.isScrolled()
+      ? 'fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-white/85 text-blue-900 backdrop-blur-md header-glass h-20'
+      : 'fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-transparent text-white h-16';
+  }
+
+  logoClasses(): string {
+    return this.isScrolled()
+      ? 'text-xl font-bold tracking-tight transition-colors duration-300 text-blue-900'
+      : 'text-xl font-bold tracking-tight transition-colors duration-300 text-white';
+  }
+
+  langBtnClasses(langCode: string): string {
+    const active = this.currentLang === langCode;
+    const scrolled = this.isScrolled();
+    const base = 'px-3 py-1.5 rounded text-xs font-semibold transition-colors';
+    if (active) {
+      return `${base} bg-amber-500 text-white`;
+    }
+    if (scrolled) {
+      return `${base} bg-blue-900 text-blue-900 hover:bg-blue-800`;
+    }
+    return `${base} bg-white/20 text-white hover:bg-white/30`;
+  }
+
+  mobileBtnClasses(): string {
+    return this.isScrolled()
+      ? 'md:hidden p-2 rounded-lg transition-colors text-blue-900 hover:bg-blue-100'
+      : 'md:hidden p-2 rounded-lg transition-colors text-white hover:bg-white/10';
   }
 }

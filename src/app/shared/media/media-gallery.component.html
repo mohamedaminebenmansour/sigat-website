@@ -1,0 +1,54 @@
+<section class="media-gallery" *ngIf="items.length">
+  <div class="gallery-header" *ngIf="showHeader">
+    <app-section-header [title]="filterTitleKey | translate" [subtitle]="filterSubtitleKey | translate"></app-section-header>
+  </div>
+
+  <div class="gallery-filters" *ngIf="showFilter">
+    <button
+      *ngFor="let cat of categories"
+      class="filter-btn"
+      [class.active]="activeCategory() === cat.key"
+      (click)="activeCategory.set(cat.key)"
+      [attr.aria-pressed]="activeCategory() === cat.key"
+    >
+      {{ cat.labelKey | translate }}
+    </button>
+  </div>
+
+  <div class="gallery-grid" *ngIf="filteredItems().length">
+    <div class="gallery-item" *ngFor="let item of filteredItems(); let i = index" (click)="openLightbox(i)">
+      <div class="item-media">
+        <img
+          *ngIf="item.type === 'image'"
+          [src]="item.thumbnail || item.src"
+          [alt]="item.alt || item.titleKey ? (item.titleKey | translate) : ''"
+          loading="lazy"
+        />
+        <div *ngIf="item.type === 'video'" class="video-card">
+          <img [src]="item.thumbnail || item.poster" alt="" aria-hidden="true" loading="lazy" />
+          <span class="video-badge">
+            <i class="fa-solid fa-play"></i>
+            <span *ngIf="item.duration">{{ item.duration }}</span>
+          </span>
+        </div>
+      </div>
+      <div class="item-caption" *ngIf="item.titleKey || item.descriptionKey">
+        <h4 *ngIf="item.titleKey">{{ item.titleKey | translate }}</h4>
+        <p *ngIf="item.descriptionKey">{{ item.descriptionKey | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-empty" *ngIf="!filteredItems().length">
+    <p>{{ 'media_gallery_empty' | translate }}</p>
+  </div>
+
+  <app-media-lightbox
+    *ngIf="lightboxIndex() !== null"
+    [items]="lightboxItems()"
+    [index]="lightboxIndex()!"
+    (close)="closeLightbox()"
+    (previous)="lightboxIndex.set(Math.max(0, lightboxIndex()! - 1))"
+    (next)="lightboxIndex.set(Math.min(lightboxItems().length - 1, lightboxIndex()! + 1))"
+  ></app-media-lightbox>
+</section>

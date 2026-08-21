@@ -1,0 +1,26 @@
+<div class="lightbox-overlay" (click)="onOverlayClick($event)" (keydown)="onKeydown($event)" role="dialog" aria-modal="true" aria-label="{{ 'media_lightbox_title' | translate }}">
+  <button class="lightbox-close" (click)="close.emit()" aria-label="{{ 'media_lightbox_close' | translate }}">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+
+  <button class="lightbox-nav lightbox-prev" *ngIf="hasPrevious()" (click)="previous.emit(); $event.stopPropagation()" aria-label="{{ 'media_lightbox_previous' | translate }}">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+
+  <button class="lightbox-nav lightbox-next" *ngIf="hasNext()" (click)="next.emit(); $event.stopPropagation()" aria-label="{{ 'media_lightbox_next' | translate }}">
+    <i class="fa-solid fa-chevron-right"></i>
+  </button>
+
+  <div class="lightbox-body">
+    <ng-container [ngSwitch]="current.type">
+      <img *ngSwitchCase="'image'" [src]="current.src" [alt]="current.alt || 'Media'" class="lightbox-media" />
+      <video *ngSwitchCase="'video'" [src]="current.src" [poster]="current.poster" controls autoplay class="lightbox-media"></video>
+    </ng-container>
+
+    <div class="lightbox-caption" *ngIf="current.titleKey || current.descriptionKey">
+      <h3 class="lightbox-title" *ngIf="current.titleKey">{{ current.titleKey | translate }}</h3>
+      <p class="lightbox-desc" *ngIf="current.descriptionKey">{{ current.descriptionKey | translate }}</p>
+      <span class="lightbox-counter">{{ index + 1 }} / {{ items.length }}</span>
+    </div>
+  </div>
+</div>

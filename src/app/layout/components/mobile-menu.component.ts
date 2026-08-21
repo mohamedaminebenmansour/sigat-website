@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppTranslateService } from '../../core/services/translate.service';
+import { NAV_LINKS, SUPPORTED_LANGUAGES } from '../../core/navigation/navigation.service';
 
 @Component({
   selector: 'app-mobile-menu',
@@ -9,7 +10,7 @@ import { AppTranslateService } from '../../core/services/translate.service';
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     @if (isOpen()) {
-      <div class="fixed inset-0 z-50 bg-blue-900 md:hidden">
+      <div class="fixed inset-0 z-[100] bg-blue-900 md:hidden">
         <!-- Close button -->
         <div class="flex justify-end p-4">
           <button
@@ -69,24 +70,9 @@ export class MobileMenuComponent {
   readonly isOpen = input(false);
   readonly close = output<void>();
 
+  readonly navLinks = NAV_LINKS;
+  readonly languages = SUPPORTED_LANGUAGES;
   currentLang: string;
-
-  languages = [
-    { code: 'fr' as const, label: 'FR' },
-    { code: 'en' as const, label: 'EN' },
-    { code: 'ar' as const, label: 'عر' }
-  ];
-
-  navLinks = [
-    { path: '/home', label: 'nav_home' },
-    { path: '/about', label: 'nav_about' },
-    { path: '/expertise', label: 'nav_expertise' },
-    { path: '/projects', label: 'nav_projects' },
-    { path: '/capabilities', label: 'nav_capabilities' },
-    { path: '/hse', label: 'nav_hse' },
-    { path: '/partnerships', label: 'nav_partnerships' },
-    { path: '/contact', label: 'nav_contact' }
-  ];
 
   constructor(private appTranslateService: AppTranslateService) {
     this.currentLang = this.appTranslateService.getCurrentLang();

@@ -1,0 +1,129 @@
+.media-gallery {
+  padding: 1rem 0;
+}
+
+.gallery-header {
+  margin-bottom: 2rem;
+}
+
+.gallery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-btn {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.filter-btn:hover {
+  border-color: #16a34a;
+  color: #16a34a;
+}
+
+.filter-btn.active {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.gallery-item {
+  cursor: pointer;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.gallery-item:hover, .gallery-item:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-item:hover, .gallery-item:focus-within {
+    transform: none;
+  }
+}
+
+.item-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.item-media img, .item-media .video-card {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-card {
+  position: relative;
+}
+
+.video-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.18);
+}
+
+.video-badge i {
+  font-size: 2.5rem;
+}
+
+.item-caption {
+  padding: 1rem;
+}
+
+.item-caption h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.item-caption p {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+.gallery-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #6b7280;
+}
+
+@media (max-width: 1024px) {
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-filters { gap: 0.4rem; }
+  .filter-btn { padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+}

@@ -1,0 +1,34 @@
+<section class="media-hero">
+  <div class="hero-media">
+    <video
+      *ngIf="showVideo()"
+      class="media-hero-video"
+      [poster]="media.poster"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      (error)="onVideoError()"
+    >
+      <source [src]="media.src" type="video/mp4" />
+    </video>
+    <img
+      *ngIf="showPoster()"
+      class="hero-poster"
+      [src]="media.poster || media.src"
+      [alt]="media.alt || ''"
+    />
+  </div>
+
+  <div class="hero-overlay">
+    <div class="hero-content">
+      <h1 class="hero-title" *ngIf="titleKey">{{ titleKey | translate }}</h1>
+      <p class="hero-subtitle" *ngIf="subtitleKey">{{ subtitleKey | translate }}</p>
+      <div class="hero-actions">
+        <a *ngIf="primaryLabelKey" class="btn btn-primary" [routerLink]="primaryRoute">{{ primaryLabelKey | translate }}</a>
+        <a *ngIf="secondaryLabelKey" class="btn btn-secondary" [routerLink]="secondaryRoute">{{ secondaryLabelKey | translate }}</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+<div class="social-links" aria-label="{{ 'social_section_title' | translate }}">
+  <a
+    *ngFor="let link of links"
+    class="social-link"
+    [href]="link.url"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.aria-label]="link.labelKey | translate"
+  >
+    <i class="{{ link.icon }}"></i>
+  </a>
+</div>
